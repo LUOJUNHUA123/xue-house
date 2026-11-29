@@ -735,6 +735,13 @@
     background: linear-gradient(180deg, #fffaf0, #f2e5d0); color: #a3573f;
     font-size: 13px; letter-spacing: 2px;
   }
+  /* 旋转横玩时可视高度只有屏宽（390 左右），便签必须整体收进画面：
+     图片按短边收窄，正文行距收紧，卡片内边距减小 */
+  body.rot #note .n-box { padding: 18px 22px 14px; max-height: calc(86 * var(--vh)); }
+  body.rot #note .n-tag { margin-bottom: 6px; }
+  body.rot #note .n-pic { max-width: 148px !important; margin-top: 10px; }
+  body.rot #note .n-text { font-size: 12.5px; line-height: 1.72; }
+  body.rot #note .n-ok { margin-top: 12px; padding: 7px 24px; }
   #note .n-ok:hover { background: linear-gradient(180deg, #fff, #ead9bd); }
   #note .n-ok:active { transform: translateY(1px); }
 
