@@ -69,7 +69,7 @@ const INTERACTS_BY_SCENE = {
     { id: 'swing', label: '坐秋千',     hit: { x: 352, y: 84,  w: 92,  h: 104 }, stand: { x: 398, y: 196 }, face: 'up',    btn: { x: 398, y: 74 }  },
     { id: 'house', label: '回小屋',     hit: { x: 0,   y: 73,  w: 46,  h: 56 },  stand: { x: 72,  y: 150 }, face: 'up',    btn: { x: 23,  y: 62 }  },
     { id: 'sea',   label: '看海',       hit: { x: 60,  y: 96,  w: 300, h: 26 },  stand: { x: 212, y: 130 }, face: 'up',    btn: { x: 210, y: 86 }  },
-    { id: 'bphoto',label: '看看这张照片', hit: { x: 54, y: 132, w: 40, h: 32 },  stand: { x: 84,  y: 224 }, face: 'up',    btn: { x: 74,  y: 126 } },
+    { id: 'bphoto',label: '看看这张照片', hit: { x: 143, y: 178, w: 46, h: 34 },  stand: { x: 200, y: 216 }, face: 'left',  btn: { x: 166, y: 172 } },
   ],
 };
 let INTERACTS = INTERACTS_BY_SCENE.cottage;
@@ -538,7 +538,7 @@ function runInteract(id) {
     return;
   }
   if (id === 'bphoto') {
-    const line = '沙滩上落着一张照片，边角被风吹得卷起来一点。\n\n是我那天在沙上写的字——写得很用力，浪冲了一晚上，居然还留着。';
+    const line = '沙滩上落着一张照片，边角被风吹得卷起来一点。';
     if (typeof NOTE !== 'undefined') {
       NOTE.show({
         tag: 'ON THE SAND',
@@ -1249,7 +1249,7 @@ function updateGiftAnim(dt) {
 
 /* ---------- 书桌上那封信 ---------- */
 const LETTER_RECT = { x: 146, y: 98, w: 26, h: 16 };
-const BEACH_PHOTO = { x: 58, y: 136, w: 32, h: 24 };   /* 沙滩上那张照片 */
+const BEACH_PHOTO = { x: 150, y: 182, w: 32, h: 24 };   /* 沙滩上那张照片（空沙地上，不在木桥） */
 /* 信：正文（用户 2026-11-29 最终稿，勿改标点与错别字） */
 const LETTER_PARAS = [
   '亲爱的雪：',
@@ -1377,26 +1377,31 @@ function drawBeachPhoto(ctx, t) {
   const lx = px + 2, ly = py + Math.round(ph * 0.22);
   P.r(ctx, lx, ly, 1, 4, '#a98a5f');
   P.r(ctx, lx, ly + 3, 2, 1, '#a98a5f');
-  P.r(ctx, lx + 3, ly, 1, 3, '#a98a5f');
-  P.r(ctx, lx + 3, ly + 3, 1, 1, '#a98a5f');
-  P.r(ctx, lx + 5, ly, 1, 4, '#a98a5f');
-  P.r(ctx, lx + 6, ly, 1, 4, '#a98a5f');
-  P.r(ctx, lx + 5, ly + 1, 2, 1, '#a98a5f');
+  P.r(ctx, lx + 3, ly, 1, 3, '#a98a5f');            /* J 竖 */
+  P.r(ctx, lx + 1, ly + 3, 2, 1, '#a98a5f');        /* J 底部左勾 */
+  P.r(ctx, lx + 5, ly, 1, 4, '#a98a5f');            /* H 左竖 */
+  P.r(ctx, lx + 7, ly, 1, 4, '#a98a5f');            /* H 右竖 */
+  P.r(ctx, lx + 5, ly + 1, 3, 1, '#a98a5f');        /* H 横 */
+  void 0;
   /* 中间一颗小心 */
-  const hx = px + Math.round(pw * 0.47), hy = ly + 1;
+  const hx = px + Math.round(pw * 0.44), hy = ly + 1;
   P.r(ctx, hx, hy, 1, 1, '#c0654f');
   P.r(ctx, hx + 2, hy, 1, 1, '#c0654f');
   P.r(ctx, hx, hy + 1, 3, 1, '#c0654f');
   P.r(ctx, hx + 1, hy + 2, 1, 1, '#c0654f');
   /* 右半：三个字母（H L X） */
-  const rx = px + Math.round(pw * 0.60);
+  const rx = px + Math.round(pw * 0.56);
   P.r(ctx, rx, ly, 1, 4, '#a98a5f');
   P.r(ctx, rx + 2, ly, 1, 4, '#a98a5f');
   P.r(ctx, rx, ly + 1, 3, 1, '#a98a5f');
   P.r(ctx, rx + 4, ly, 1, 4, '#a98a5f');
   P.r(ctx, rx + 4, ly + 3, 3, 1, '#a98a5f');
-  P.r(ctx, rx + 8, ly, 1, 2, '#a98a5f');
+  P.r(ctx, rx + 8, ly, 1, 1, '#a98a5f');            /* X */
+  P.r(ctx, rx, ly, 0, 0, '#a98a5f');
+  P.r(ctx, rx + 7, ly + 1, 1, 1, '#a98a5f');
+  P.r(ctx, rx + 9, ly + 1, 1, 1, '#a98a5f');
   P.r(ctx, rx + 7, ly + 2, 1, 1, '#a98a5f');
+  P.r(ctx, rx + 9, ly + 2, 1, 1, '#a98a5f');
   P.r(ctx, rx + 8, ly + 3, 1, 1, '#a98a5f');
   /* 下面一行日期，用短横凑出来 */
   const dy = py + ph - 4;
