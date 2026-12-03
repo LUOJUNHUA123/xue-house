@@ -1243,8 +1243,15 @@ function updateGiftAnim(dt) {
   giftAnim.t += dt;
   if (giftAnim.t < giftAnim.dur) return;
   giftAnim = null;
-  /* 接着上次看到的那一份继续；第一次打开从第一份开始 */
-  if (typeof GIFT !== 'undefined') GIFT.open();
+  /* 先弹白色礼物盒，按「拆开礼物」才进礼物卡 */
+  if (typeof GBOX !== 'undefined') {
+    GBOX.show(function () {
+      /* 接着上次看到的那一份继续；第一次打开从第一份开始 */
+      if (typeof GIFT !== 'undefined') GIFT.open();
+    });
+  } else if (typeof GIFT !== 'undefined') {
+    GIFT.open();
+  }
 }
 
 /* ---------- 书桌上那封信 ---------- */
@@ -1535,16 +1542,19 @@ function drawWishBubble(ctx, t) {
   const sx = ox + (NPC.x - cx) * z;
   const headY = oy + (NPC.y - cy) * z - 62 * z * 0.96;
 
-  const lines = ['祝你生日快乐呀雪雪！', '这也是我陪你过的第二个生日了，', '以后我们也要一直在一起！'];
-  /* 按最长一行估宽，别让气泡空出一大片：全角 9px、半角 5px */
+  const lines = ['祝你生日快乐呀雪雪！', '这是我陪你过的第二个生日呀！', '以后我们也要一直在一起！'];
+  /* 用实际字体量宽：估算法对中英混排误差大，气泡会显得空一大片 */
+  ctx.save();
+  ctx.font = '8.5px sans-serif';
   let tw = 0;
   for (const s2 of lines) {
-    let w = 0;
-    for (const ch of s2) w += ch.charCodeAt(0) > 255 ? 9 : 5;
+    const w = ctx.measureText(s2).width;
     if (w > tw) tw = w;
   }
-  const bw = Math.min(192, Math.round(tw) + 22);
-  const bh = 16 + lines.length * 13;
+  ctx.restore();
+  const bw = Math.min(176, Math.ceil(tw) + 11);
+  const bh = lines.length * 11 + 9;
+  if (typeof window !== 'undefined') window.__bub = { tw: tw, bw: bw, bh: bh };
   const bx = Math.max(6, Math.min(LOGIC_W - bw - 6, Math.round(sx - bw / 2)));
   const by = Math.max(6, Math.round(headY - bh - 14));
 
@@ -1568,7 +1578,7 @@ function drawWishBubble(ctx, t) {
   P.r(ctx, tx - 2, by + bh + 5, 5, 3, BF);
 
   lines.forEach((s2, i) => {
-    P.text(ctx, s2, bx + bw / 2, by + 16 + i * 13, '#7d4a37', 9, 'center');
+    P.text(ctx, s2, bx + bw / 2, by + 4.5 + i * 11, '#7d4a37', 8.5, 'center');
   });
   ctx.restore();
   ctx.globalAlpha = 1;
