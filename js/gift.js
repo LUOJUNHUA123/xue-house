@@ -10,12 +10,12 @@
 const GIFTS = [
   {
     title: '第一份生日礼物',
-    desc: '有了这个手环以后会方便很多，能看心率和睡眠状况，还能离线支付，就是不知道你的学校允不允许带呢。',
+    desc: '这个手环我很久以前就想要了，能看心率和睡眠状况还能离线支付，我给自己买了一个也给你买了一个，我们一起用情侣款呀。',
     img: 'assets/gifts/gift1.png',
   },
   {
     title: '第二份生日礼物',
-    desc: '你以前说自己没有这种类型的首饰，所以我就送你一条平安锁，往后你一定要平平安安的长大！',
+    desc: '送你一条平安锁项链，往后你一定要平安健康的长大！',
     img: 'assets/gifts/gift2.jpg',
   },
   {
@@ -89,7 +89,62 @@ const PHOTOS = [
   { title: '相册 · 十', desc: '（照片说明待插入）', img: 'assets/photos/p10.jpg' },
   { title: '相册 · 十一', desc: '（照片说明待插入）', img: 'assets/photos/p11.jpg' },
   { title: '相册 · 十二', desc: '（照片说明待插入）', img: 'assets/photos/p12.jpg' },
+  { title: '相册 · 十三', desc: '（照片说明待插入）', img: 'assets/photos/p13.jpg' },
+  { title: '相册 · 十四', desc: '（照片说明待插入）', img: 'assets/photos/p14.jpg' },
+  { title: '相册 · 十五', desc: '（照片说明待插入）', img: 'assets/photos/p15.jpg' },
+  { title: '相册 · 十六', desc: '（照片说明待插入）', img: 'assets/photos/p16.jpg' },
+  { title: '相册 · 十七', desc: '（照片说明待插入）', img: 'assets/photos/p17.jpg' },
 ];
+
+/* 白色礼物盒：点开礼物先看到它，按钮拆开后才进 GIFT */
+const BOX_IMG = 'assets/gifts/giftbox.png';
+
+const GBOX = (function () {
+  let root = null, btn = null, opened = false, shownAt = 0, onOpen = null;
+
+  function init() {
+    root = document.getElementById('gbox');
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = '1';
+    btn = root.querySelector('.b-open');
+    btn.addEventListener('click', unwrap);
+    // 遮罩不关：这里必须拆开才继续，点外面只是弹一下提示
+    root.querySelector('.b-veil').addEventListener('click', nudge);
+  }
+
+  function nudge() {
+    if (!root || !opened) return;
+    root.classList.remove('nudge');
+    void root.offsetWidth;
+    root.classList.add('nudge');
+  }
+
+  function show(cb) {
+    if (!root) return;
+    onOpen = cb || null;
+    opened = true;
+    shownAt = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    root.classList.add('show');
+    if (typeof AU !== 'undefined' && AU.spark) AU.spark();
+  }
+
+  function unwrap() {
+    if (!root || !opened) return;
+    const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    if (now - shownAt < 320) return;
+    opened = false;
+    root.classList.add('opening');
+    if (typeof AU !== 'undefined' && AU.envelope) AU.envelope();
+    const cb = onOpen;
+    onOpen = null;
+    setTimeout(function () {
+      root.classList.remove('show', 'opening', 'nudge');
+      if (cb) cb();
+    }, 420);
+  }
+
+  return { init, show, unwrap, isOpen: function () { return opened; } };
+})();
 
 const GIFT = (function () {
   let root = null, imgEl = null, phEl = null, titleEl = null, descEl = null;
@@ -394,11 +449,12 @@ const NOTE = (function () {
 })();
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => { GIFT.init(); PWALL.init(); NOTE.init(); });
+  document.addEventListener('DOMContentLoaded', () => { GIFT.init(); PWALL.init(); NOTE.init(); GBOX.init(); });
 } else {
   GIFT.init();
   PWALL.init();
   NOTE.init();
+  GBOX.init();
 }
 
 /* 预加载：礼物与相册的图提前灌进缓存并 decode，换页时不再"慢半拍" */
@@ -407,6 +463,7 @@ if (document.readyState === 'loading') {
     const all = [];
     try { GIFTS.forEach((g) => g.img && all.push(g.img)); } catch (e) {}
     try { PHOTOS.forEach((g) => g.img && all.push(g.img)); } catch (e) {}
+    all.push(BOX_IMG);
     all.forEach((src) => {
       const im = new Image();
       im.decoding = 'async';
