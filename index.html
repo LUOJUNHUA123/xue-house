@@ -102,7 +102,7 @@
   body.rot { --vw: 1vh; --vh: 1vw; }
 
   /* 弹窗在旋转模式下也用旋转坐标系铺满，内部尺寸靠 var(--vw/--vh) 自动换算 */
-  body.rot #gift, body.rot #pwall, body.rot #dlg, body.rot #note {
+  body.rot #gift, body.rot #pwall, body.rot #dlg, body.rot #note, body.rot #gbox {
     inset: auto;
     left: 50%; top: 50%;
     width: 100vh; height: 100vw;
@@ -113,6 +113,46 @@
   /* 旋转后 canvas 的 max-width/max-height 会把它压回竖屏宽度，JS 里已置 none */
 
   /* ================= 礼物卡片弹窗 ================= */
+  /* ---------- 白色礼物盒（拆封前） ---------- */
+  #gbox { position: fixed; inset: 0; z-index: 62; display: none; align-items: center; justify-content: center; padding: 12px; }
+  #gbox.show { display: flex; animation: gfade .32s ease both; }
+  #gbox .b-veil { position: absolute; inset: 0; background: rgba(12, 8, 18, 0.86); }
+  #gbox .b-stage {
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    animation: bpop .5s cubic-bezier(.22, .9, .3, 1.16) both;
+  }
+  #gbox .b-img {
+    display: block;
+    max-width: min(calc(74 * var(--vw)), 560px);
+    max-height: calc(62 * var(--vh));
+    width: auto; height: auto;
+    filter: drop-shadow(0 22px 44px rgba(0, 0, 0, 0.6));
+    user-select: none; -webkit-user-drag: none;
+  }
+  #gbox .b-open {
+    margin-top: 26px;
+    padding: 12px 40px;
+    font: inherit; font-size: 13px; letter-spacing: 3px;
+    color: #6d5140; cursor: pointer;
+    background: linear-gradient(180deg, #fffdf8, #f4e6d4);
+    border: 1px solid rgba(190, 132, 96, 0.5);
+    border-radius: 999px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), 0 1px 0 #fff inset;
+    transition: transform .16s ease, box-shadow .16s ease;
+  }
+  #gbox .b-open:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.46), 0 1px 0 #fff inset; }
+  #gbox .b-open:active { transform: translateY(1px) scale(.98); }
+  @keyframes bpop { from { opacity: 0; transform: translateY(14px) scale(.955); } to { opacity: 1; transform: none; } }
+  #gbox.nudge .b-stage { animation: bnudge .34s ease; }
+  @keyframes bnudge {
+    0%, 100% { transform: none; }
+    30% { transform: translateX(-6px); }
+    60% { transform: translateX(5px); }
+  }
+  #gbox.opening .b-stage { animation: bopenOut .42s cubic-bezier(.4, 0, .7, 1) both; }
+  @keyframes bopenOut { to { opacity: 0; transform: translateY(-10px) scale(1.06); } }
+  body.rot #gbox .b-img { max-width: min(calc(74 * var(--vh)), 560px); max-height: calc(62 * var(--vw)); }
+
   #gift {
     position: fixed; inset: 0;
     display: none;
@@ -799,6 +839,14 @@
       <div class="d-text"></div>
       <div class="d-opts"></div>
     </div>
+  </div>
+</div>
+
+<div id="gbox" role="dialog" aria-modal="true" aria-label="生日礼物盒">
+  <div class="b-veil"></div>
+  <div class="b-stage">
+    <img class="b-img" src="assets/gifts/giftbox.png" alt="白色生日礼物盒">
+    <button class="b-open">拆 开 礼 物</button>
   </div>
 </div>
 
